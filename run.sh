@@ -1,0 +1,24 @@
+# python3 run_speed.py --input_dir ./source_video/nature_scenes/ --output_dir /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/vertical/nature_scenes  --encoder vitl --save_png --input_size 448 --gpus 1,2,3,4,5,6,7 --max_res 1000
+# python3 run_speed.py --input_dir ./source_video/sports_events/ --output_dir /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/vertical/sports_events  --encoder vitl --save_png --input_size 448 --gpus 1,2,3,4,5,6,7 --max_res 1000
+# python3 run_speed.py --input_dir ./source_video/stage_performances/ --output_dir /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/vertical/stage_performances  --encoder vitl --save_png --input_size 448 --gpus 1,2,3,4,5,6,7 --max_res 1000
+# python3 run_speed.py --input_dir ./source_video/traffic/ --output_dir /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/vertical/traffic  --encoder vitl --save_png --input_size 448 --gpus 1,2,3,4,5,6,7 --max_res 1000
+
+
+
+# python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_landscape/dance_1/image
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_landscape/dance_2/image
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_landscape/nature_1/image
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_landscape/nature_2/image
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_landscape/sport_1/image 
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_landscape/sport_2/image 
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_landscape/traffic_1/image 
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_landscape/traffic_2/image 
+
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_vertival/dance_1/image
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_vertical/dance_2/image
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_vertical/nature_1/image
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_vertical/nature_2/image
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_vertical/sport_1/image 
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_vertical/sport_2/image 
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_vertical/traffic_1/image 
+python data.py --model PDCNet_plus --pre_trained_model megadepth --mask_type proba_interval_1_above_10 --network_type PDCNet_plus  --image_folder /data/AI_DATA/byzhou/datasets/mono_depth/depth_raw_seq_data/test_video_vertical/traffic_2/image 

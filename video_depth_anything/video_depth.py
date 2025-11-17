@@ -27,10 +27,10 @@ from .util.transform import Resize, NormalizeImage, PrepareForNet
 from utils.util import compute_scale_and_shift, get_interpolate_frames
 
 # infer settings, do not change
-INFER_LEN = 32
-OVERLAP = 10
-KEYFRAMES = [0,12,24,25,26,27,28,29,30,31]
-INTERP_LEN = 8
+INFER_LEN = 32       # 每次推理处理的视频帧数（滑动窗口大小）
+OVERLAP = 10        # 相邻滑动窗口的重叠帧数
+KEYFRAMES = [0,12,24,25,26,27,28,29,30,31]  # 重叠区域中用于对齐的关键帧索引
+INTERP_LEN = 8       # 重叠区域中用于插值平滑的帧数
 
 class VideoDepthAnything(nn.Module):
     def __init__(
@@ -64,12 +64,13 @@ class VideoDepthAnything(nn.Module):
         depth = F.relu(depth)
         return depth.squeeze(1).unflatten(0, (B, T)) # return shape [B, T, H, W]
 
-    def infer_video_depth(self, frames, target_fps, input_size=518, device='cuda', fp32=False):
+    def infer_video_depth(self, frames, input_size=518, device='cuda', fp32=False):
         frame_height, frame_width = frames[0].shape[:2]
         ratio = max(frame_height, frame_width) / min(frame_height, frame_width)
-        if ratio > 1.78:  # we recommend to process video with ratio smaller than 16:9 due to memory limitation
-            input_size = int(input_size * 1.777 / ratio)
-            input_size = round(input_size / 14) * 14
+        # if ratio > 1.78:  # we recommend to process video with ratio smaller than 16:9 due to memory limitation
+        #     input_size = int(input_size * 1.777 / ratio)
+        #     input_size = round(input_size / 14) * 14
+        #     print(f'resize {input_size}')
 
         transform = Compose([
             Resize(
@@ -152,5 +153,5 @@ class VideoDepthAnything(nn.Module):
 
         depth_list = depth_list_aligned
 
-        return np.stack(depth_list[:org_video_len], axis=0), target_fps
+        return np.stack(depth_list[:org_video_len], axis=0)
 

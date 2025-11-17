@@ -13,7 +13,7 @@
 # limitations under the License. 
 import argparse
 import numpy as np
-import os
+import os, cv2
 import torch
 
 from video_depth_anything.video_depth import VideoDepthAnything
@@ -31,6 +31,7 @@ if __name__ == '__main__':
     parser.add_argument('--fp32', action='store_true', help='model infer with torch.float32, default is torch.float16')
     parser.add_argument('--grayscale', action='store_true', help='do not apply colorful palette')
     parser.add_argument('--save_npz', action='store_true', help='save depths as npz')
+    parser.add_argument('--save_png', action='store_true', help='save depths as png')
     parser.add_argument('--save_exr', action='store_true', help='save depths as exr')
 
     args = parser.parse_args()
@@ -41,40 +42,60 @@ if __name__ == '__main__':
         'vits': {'encoder': 'vits', 'features': 64, 'out_channels': [48, 96, 192, 384]},
         'vitl': {'encoder': 'vitl', 'features': 256, 'out_channels': [256, 512, 1024, 1024]},
     }
-
     video_depth_anything = VideoDepthAnything(**model_configs[args.encoder])
     video_depth_anything.load_state_dict(torch.load(f'./checkpoints/video_depth_anything_{args.encoder}.pth', map_location='cpu'), strict=True)
-    video_depth_anything = video_depth_anything.to(DEVICE).eval()
+    for input_video in os.listdir(args.input_video):
+        print(input_video)
+        if input_video in ['people.mp4', 'SV_20250707_164736.mp4', 'SV_20250707_164554.mp4']:
+            continue
+        input_video = os.path.join(args.input_video, input_video)
+        print(input_video)
+        video_depth_anything = video_depth_anything.to(DEVICE).eval()
+        frames, target_fps = read_video_frames(input_video, args.max_len, args.target_fps, args.max_res)
+        depths = video_depth_anything.infer_video_depth(frames, input_size=args.input_size, device=DEVICE, fp32=args.fp32)
+        # import ipdb;ipdb.set_trace()
+        video_name = os.path.basename(input_video)
+        if not os.path.exists(args.output_dir):
+            os.makedirs(args.output_dir)
 
-    frames, target_fps = read_video_frames(args.input_video, args.max_len, args.target_fps, args.max_res)
-    depths, fps = video_depth_anything.infer_video_depth(frames, target_fps, input_size=args.input_size, device=DEVICE, fp32=args.fp32)
-    
-    video_name = os.path.basename(args.input_video)
-    if not os.path.exists(args.output_dir):
-        os.makedirs(args.output_dir)
+        # processed_video_path = os.path.join(args.output_dir, os.path.splitext(video_name)[0]+'_src.mp4')
+        # depth_vis_path = os.path.join(args.output_dir, os.path.splitext(video_name)[0]+'_vis.mp4')
+        # save_video(frames, processed_video_path, fps=target_fps)
+        # save_video(depths, depth_vis_path, fps=target_fps, is_depths=True, grayscale=args.grayscale)
 
-    processed_video_path = os.path.join(args.output_dir, os.path.splitext(video_name)[0]+'_src.mp4')
-    depth_vis_path = os.path.join(args.output_dir, os.path.splitext(video_name)[0]+'_vis.mp4')
-    save_video(frames, processed_video_path, fps=fps)
-    save_video(depths, depth_vis_path, fps=fps, is_depths=True, grayscale=args.grayscale)
-
-    if args.save_npz:
-        depth_npz_path = os.path.join(args.output_dir, os.path.splitext(video_name)[0]+'_depths.npz')
-        np.savez_compressed(depth_npz_path, depths=depths)
-    if args.save_exr:
-        depth_exr_dir = os.path.join(args.output_dir, os.path.splitext(video_name)[0]+'_depths_exr')
-        os.makedirs(depth_exr_dir, exist_ok=True)
-        import OpenEXR
-        import Imath
-        for i, depth in enumerate(depths):
-            output_exr = f"{depth_exr_dir}/frame_{i:05d}.exr"
-            header = OpenEXR.Header(depth.shape[1], depth.shape[0])
-            header["channels"] = {
-                "Z": Imath.Channel(Imath.PixelType(Imath.PixelType.FLOAT))
-            }
-            exr_file = OpenEXR.OutputFile(output_exr, header)
-            exr_file.writePixels({"Z": depth.tobytes()})
-            exr_file.close()
+        if args.save_png:
+            disp_save_dir = os.path.join(args.output_dir, os.path.splitext(video_name)[0], 'disp')
+            image_save_dir = os.path.join(args.output_dir, os.path.splitext(video_name)[0], 'image')
+            os.makedirs(disp_save_dir, exist_ok=True)
+            os.makedirs(image_save_dir, exist_ok=True)
+            print(len(depths))
+            for idx in range(len(depths)):
+                disp = depths[idx]
+                d_max,d_min = disp.max(),disp.min()
+                disp_norm = (255 * (disp - d_min) / (d_max - d_min)).astype(np.uint8)
+                cv2.imwrite(os.path.join(disp_save_dir, f"{idx:010d}.png"), disp_norm)
+                cv2.imwrite(os.path.join(image_save_dir, f"{idx:010d}.png"), 
+                            cv2.cvtColor(frames[idx], cv2.COLOR_RGB2BGR))
+            print(f"save res in {os.path.join(args.output_dir, os.path.splitext(video_name)[0])}")
+            
+            
+        if args.save_npz:
+            depth_npz_path = os.path.join(args.output_dir, os.path.splitext(video_name)[0]+'_depths.npz')
+            np.savez_compressed(depth_npz_path, depths=depths)
+        if args.save_exr:
+            depth_exr_dir = os.path.join(args.output_dir, os.path.splitext(video_name)[0]+'_depths_exr')
+            os.makedirs(depth_exr_dir, exist_ok=True)
+            import OpenEXR
+            import Imath
+            for i, depth in enumerate(depths):
+                output_exr = f"{depth_exr_dir}/frame_{i:05d}.exr"
+                header = OpenEXR.Header(depth.shape[1], depth.shape[0])
+                header["channels"] = {
+                    "Z": Imath.Channel(Imath.PixelType(Imath.PixelType.FLOAT))
+                }
+                exr_file = OpenEXR.OutputFile(output_exr, header)
+                exr_file.writePixels({"Z": depth.tobytes()})
+                exr_file.close()
 
     
 

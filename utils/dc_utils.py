@@ -42,6 +42,7 @@ def read_video_frames(video_path, process_length, target_fps=-1, max_res=-1):
         original_height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         original_width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
 
+        # original_width = original_width//2
         if max_res > 0 and max(original_height, original_width) > max_res:
             scale = max_res / max(original_height, original_width)
             height = round(original_height * scale)
@@ -59,6 +60,7 @@ def read_video_frames(video_path, process_length, target_fps=-1, max_res=-1):
                 break
             if frame_count % stride == 0:
                 frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)  # Convert BGR to RGB
+                # frame = frame[:,:frame.shape[1]//2]   # people视频双目保存
                 if max_res > 0 and max(original_height, original_width) > max_res:
                     frame = cv2.resize(frame, (width, height))  # Resize frame
                 frames.append(frame)
